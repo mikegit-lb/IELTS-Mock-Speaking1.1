@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure IELTS Academic Speaking Test Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #8b5cf6;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); line-height: 1.6; padding-bottom: 60px; }
+        h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; font-weight: 600; margin-bottom: 1rem; }
+        header { background-color: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 1rem 2rem; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        .submission-banner {
+            background-color: rgba(245, 158, 11, 0.1);
+            border: 2px dashed var(--warning);
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .dynamic-alert-banner {
+            display: none;
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 2px solid var(--error);
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-top: 2rem;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .nav-tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+        .tab-btn {
+            background: none; border: none; color: var(--text-secondary);
+            padding: 1rem 1.5rem; font-weight: 500; font-size: 1rem; cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .speaking-section { display: none; background-color: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; margin-bottom: 2rem; }
+        .speaking-section.active { display: block; }
+
+        .info-blockquote {
+            border-left: 4px solid var(--accent); background-color: var(--bg-primary);
+            padding: 1rem 1.5rem; border-radius: 0 8px 8px 0; font-style: italic;
+            color: var(--text-secondary); margin: 1.5rem 0;
+        }
+
+        .question-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-text { font-weight: 500; margin-bottom: 1rem; font-size: 1.05rem; }
+
+        .micro-recorder {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--bg-secondary); padding: 0.75rem 1rem;
+            border-radius: 6px; border: 1px solid var(--border); flex-wrap: wrap; gap: 1rem;
+        }
+
+        .recorder-status { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+        .status-dot { width: 10px; height: 10px; background-color: var(--text-secondary); border-radius: 50%; }
+        .status-dot.recording { background-color: var(--error); animation: pulse 1s infinite alternate; }
+
+        .controls-group { display: flex; gap: 0.5rem; }
+
+        .btn {
+            padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 600;
+            cursor: pointer; border: none; font-size: 0.85rem; color: white;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .btn-primary { background-color: var(--accent); }
+        .btn-danger { background-color: var(--error); }
+        .btn-success { background-color: var(--success); width: 100%; justify-content: center; font-size: 1.2rem; padding: 1rem; }
+
+        .timer-box { background-color: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center; margin: 1.5rem 0; }
+        .timer-display { font-size: 2rem; font-weight: 700; color: var(--warning); font-family: 'Outfit', sans-serif; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { from { opacity: 1; } to { opacity: 0.4; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">IELTS Secure Speaking Exam Terminal</div>
+    </header>
+
+    <div class="container">
+        
+        <div class="submission-banner">
+            <h4 style="color: var(--warning); margin-bottom: 0.2rem;">⚠️ Question-Level Lock Active:</h4>
+            <p style="font-size: 0.95rem;">Each individual prompt features its own isolated tracking structure. You have exactly **one take** per question. Empty responses will still be collected and packaged upon final exam wrap.</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tab-p1" onclick="switchPart('p1')">Part 1: Interview</button>
+            <button class="tab-btn" id="tab-p2" onclick="switchPart('p2')">Part 2: Long Turn</button>
+            <button class="tab-btn" id="tab-p3" onclick="switchPart('p3')">Part 3: Discussion</button>
+        </div>
+
+        <div id="section-p1" class="speaking-section active">
+            <h2>Part 1: Introduction and Interview</h2>
+            <div class="info-blockquote">Record your answer separately for each individual topic query below.</div>
+            
+            <h3 style="margin: 1.5rem 0 0.5rem 0;">Topic Area 1: Home and Living</h3>
+            
+            <div class="question-card">
+                <div class="question-text">1. Can you describe the area where you live?</div>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p1q1" class="status-dot"></div><span id="text-p1q1">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p1q1" onclick="startMicroRecord('p1q1')">⚫ Record Answer</button>
+                        <button class="btn btn-danger" id="stop-p1q1" onclick="stopMicroRecord('p1q1')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text">2. How long have you lived in your current home?</div>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p1q2" class="status-dot"></div><span id="text-p1q2">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p1q2" onclick="startMicroRecord('p1q2')">⚫ Record Answer</button>
+                        <button class="btn btn-danger" id="stop-p1q2" onclick="stopMicroRecord('p1q2')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text">3. What do you like most about your neighbourhood?</div>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p1q3" class="status-dot"></div><span id="text-p1q3">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p1q3" onclick="startMicroRecord('p1q3')">⚫ Record Answer</button>
+                        <button class="btn btn-danger" id="stop-p1q3" onclick="stopMicroRecord('p1q3')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 1.5rem 0 0.5rem 0;">Topic Area 2: Daily Routine</h3>
+
+            <div class="question-card">
+                <div class="question-text">4. What does a typical morning look like for you?</div>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p1q4" class="status-dot"></div><span id="text-p1q4">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p1q4" onclick="startMicroRecord('p1q4')">⚫ Record Answer</button>
+                        <button class="btn btn-danger" id="stop-p1q4" onclick="stopMicroRecord('p1q4')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text">5. Do you prefer to have a fixed daily routine or do you like your days to be different? Why?</div>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p1q5" class="status-dot"></div><span id="text-p1q5">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p1q5" onclick="startMicroRecord('p1q5')">⚫ Record Answer</button>
+                        <button class="btn btn-danger" id="stop-p1q5" onclick="stopMicroRecord('p1q5')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-p2" class="speaking-section">
+            <h2>Part 2: Individual Long Turn (Cue Card)</h2>
+            <div class="timer-box">
+                <div class="timer-display" id="prepClock">01:00</div>
+                <button class="btn btn-primary" id="timerBtn" onclick="startTimer()">⏳ Start 1-Min Preparation Time</button>
+            </div>
+
+            <div class="question-card">
+                <p style="font-weight: 600; margin-bottom: 0.5rem;">Describe a skill you learned that you are proud of.</p>
+                <ul style="margin-left: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                    <li>what the skill is</li>
+                    <li>when and how you learned it</li>
+                    <li>why you decided to learn it</li>
+                    <li>and explain why you are proud of this skill</li>
+                </ul>
+                <br>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p2q1" class="status-dot"></div><span id="text-p2q1">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p2q1" onclick="startMicroRecord('p2q1')">⚫ Record Full Monologue</button>
+                        <button class="btn btn-danger" id="stop-p2q1" onclick="stopMicroRecord('p2q1')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-p3" class="speaking-section">
+            <h2>Part 3: Two-Way Discussion</h2>
+            <div class="info-blockquote">Deep analytical prompts. Track 1 below is the question before last.</div>
+
+            <div class="question-card">
+                <div class="question-text">1. What do you think is the best way for people to learn a new skill — through formal classes, self-study, or practice with others?</div>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p3q1" class="status-dot"></div><span id="text-p3q1">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p3q1" onclick="startMicroRecord('p3q1')">⚫ Record Answer</button>
+                        <button class="btn btn-danger" id="stop-p3q1" onclick="stopMicroRecord('p3q1')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+                
+                <div id="countdownNoticeBanner" class="dynamic-alert-banner">
+                    <h4 style="color: var(--error); margin-bottom: 0.2rem;">🚨 Final Phase Warning:</h4>
+                    <p style="font-size: 0.95rem; color: var(--text-primary);">You have completed the question before last! When you complete the next (and final) question, all your recordings will automatically be downloaded. You need to submit them to your instructor ASAP.</p>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text">2. In your opinion, are practical skills (such as cooking or fixing things) more important than academic knowledge (such as maths or science)? Why?</div>
+                <div class="micro-recorder">
+                    <div class="recorder-status"><div id="dot-p3q2" class="status-dot"></div><span id="text-p3q2">Status: Unrecorded</span></div>
+                    <div class="controls-group">
+                        <button class="btn btn-primary" id="start-p3q2" onclick="startMicroRecord('p3q2')">⚫ Record Answer</button>
+                        <button class="btn btn-danger" id="stop-p3q2" onclick="stopMicroRecord('p3q2')" disabled>⏹️ Finish</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 3rem; text-align: center;">
+                <button class="btn btn-success" id="finalSubmitBtn" onclick="compileAndSubmit()">🚀 Submit & Compile Exam Content</button>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">Note: You can click compile at any point. Empty questions will be packed as empty markers.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchPart(partKey) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.speaking-section').forEach(sect => sect.classList.remove('active'));
+            document.getElementById('tab-' + partKey).classList.add('active');
+            document.getElementById('section-' + partKey).classList.add('active');
+        }
+
+        let timerInterval;
+        function startTimer() {
+            let timeLeft = 60; const clock = document.getElementById('prepClock'); const btn = document.getElementById('timerBtn');
+            btn.disabled = true;
+            timerInterval = setInterval(() => {
+                timeLeft--; clock.innerText = `00:${timeLeft < 10 ? '0' : ''}${timeLeft}`;
+                if (timeLeft <= 0) { clearInterval(timerInterval); clock.innerText = "Time's Up!"; clock.style.color = 'var(--error)'; }
+            }, 1000);
+        }
+
+        const totalRequiredItems = ['p1q1', 'p1q2', 'p1q3', 'p1q4', 'p1q5', 'p2q1', 'p3q1', 'p3q2'];
+        let activeStream = null; let activeRecorder = null; let activeChunks = []; let savedBlobs = {};
+
+        async function startMicroRecord(targetId) {
+            activeChunks = [];
+            try {
+                activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                activeRecorder = new MediaRecorder(activeStream);
+                activeRecorder.ondataavailable = (e) => { if (e.data.size > 0) activeChunks.push(e.data); };
+                
+                activeRecorder.onstop = () => {
+                    savedBlobs[targetId] = new Blob(activeChunks, { type: 'audio/mp3' });
+                    document.getElementById('text-' + targetId).innerText = "✓ Answer Locked.";
+                    document.getElementById('text-' + targetId).style.color = "var(--success)";
+                    if (targetId === 'p3q1') { document.getElementById('countdownNoticeBanner').style.display = 'block'; }
+                };
+
+                activeRecorder.start();
+                document.getElementById('dot-' + targetId).className = 'status-dot recording';
+                document.getElementById('text-' + targetId).innerText = "🔴 Recording Question Take...";
+                totalRequiredItems.forEach(id => document.getElementById('start-' + id).disabled = true);
+                document.getElementById('stop-' + targetId).disabled = false;
+            } catch (err) {
+                alert("Microphone capture streaming connection error.");
+            }
+        }
+
+        function stopMicroRecord(targetId) {
+            if (activeRecorder && activeRecorder.state !== 'inactive') {
+                activeRecorder.stop();
+                activeStream.getTracks().forEach(t => t.stop());
+                document.getElementById('dot-' + targetId).className = 'status-dot';
+                document.getElementById('stop-' + targetId).disabled = true;
+                totalRequiredItems.forEach(id => { if (!savedBlobs[id]) document.getElementById('start-' + id).disabled = false; });
+            }
+        }
+
+        function compileAndSubmit() {
+            if (!confirm("Confirm finish? This will instantly compile and bundle all 8 sections (even if empty or skipped) for submission.")) return;
+
+            // Generate fallback base silence context array buffer if user leaves field unrecorded
+            const emptyAudioBuffer = new Uint8Array([0x24, 0x49, 0x44, 0x33, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00]);
+            const fallbackBlob = new Blob([emptyAudioBuffer], { type: 'audio/mp3' });
+
+            const zip = new JSZip();
+            zip.file("Part1_Question1.mp3", savedBlobs.p1q1 || fallbackBlob);
+            zip.file("Part1_Question2.mp3", savedBlobs.p1q2 || fallbackBlob);
+            zip.file("Part1_Question3.mp3", savedBlobs.p1q3 || fallbackBlob);
+            zip.file("Part1_Question4.mp3", savedBlobs.p1q4 || fallbackBlob);
+            zip.file("Part1_Question5.mp3", savedBlobs.p1q5 || fallbackBlob);
+            zip.file("Part2_Monologue.mp3", savedBlobs.p2q1 || fallbackBlob);
+            zip.file("Part3_Question1.mp3", savedBlobs.p3q1 || fallbackBlob);
+            zip.file("Part3_Question2.mp3", savedBlobs.p3q2 || fallbackBlob);
+
+            zip.generateAsync({ type: "blob" }).then(function (content) {
+                const downloadUrl = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = "IELTS_Speaking_Exam_FullSubmission.zip";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                alert("Package Generated! Your submission has been downloaded to 'IELTS_Speaking_Exam_FullSubmission.zip'. Any unrecorded responses have been flagged as empty files. Send this bundle to your teacher immediately!");
+            });
+        }
+    </script>
+</body>
+</html>
